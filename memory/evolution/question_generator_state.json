@@ -1,0 +1,7 @@
+{
+  "lastAskedAt": "2026-03-05T20:55:28.291Z",
+  "recentQuestions": [
+    "Recurring error in evolution cycle that auto-repair cannot resolve: LLM ERROR] 400 Invalid JSON payload received. Unknown name \"patternProperties\" at 'tools[0].function -- What approaches or patches have worked for similar issues?",
+    "Capability gap detected in agent environment: **ASSISTANT**: [LLM ERROR] 400 Invalid JSON payload received. Unknown name \"patternProperties\" at 'tools[0].function_declarations[3].***.properties[4] -- How can this be addressed or what alternative approaches exist?"
+  ]
+}
