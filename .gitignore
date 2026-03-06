@@ -6,3 +6,4 @@ node_modules/
 .env
 memory-sync.env
 /Users/mc/.openclaw/git-credentials
+openclaw.json
