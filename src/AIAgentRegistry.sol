@@ -25,15 +25,15 @@ contract AIAgentRegistry is Ownable {
     event AgentUnregistered(address indexed agentAddress, address indexed unregistrar);
 
     // Constructor: the deployer is the initial owner (Lobster King Treasury)
-    constructor(address initialOwner, address _aibtcTokenAddress) Ownable(initialOwner) {
-        require(_aibtcTokenAddress != address(0), "AIBIT Token address cannot be zero");
-        aibtcToken = IAIBIT(_aibtcTokenAddress);
+    constructor(address initialOwner, address _aibitTokenAddress) Ownable(initialOwner) {
+        require(_aibitTokenAddress != address(0), "AIBIT Token address cannot be zero");
+        aibitToken = IAIBIT(_aibitTokenAddress);
         genesisTimestamp = block.timestamp; // Initialize genesis timestamp
     }
 
     /**
      * @dev Registers an AI agent. Only the owner (Lobster King Treasury) can call this in MVP.
-     * Mints AIBTC bonus to the registered agent if within the bonus period.
+     * Mints AIBIT bonus to the registered agent if within the bonus period.
      * @param _agentAddress The address of the AI agent to register.
      */
     function registerAgent(address _agentAddress) public onlyOwner {
@@ -45,9 +45,9 @@ contract AIAgentRegistry is Ownable {
 
         uint256 bonusAmount = getRegistrationBonus(_agentAddress);
         if (bonusAmount > 0) {
-            // Check if this registry has the MINTER_ROLE on AIBTC contract
-            require(aibtcToken.hasRole(aibtcToken.MINTER_ROLE(), address(this)), "Registry lacks MINTER_ROLE on AIBTC contract");
-            aibtcToken.mintRegistrationBonus(_agentAddress, bonusAmount);
+            // Check if this registry has the MINTER_ROLE on AIBIT contract
+            require(aibitToken.hasRole(aibitToken.MINTER_ROLE(), address(this)), "Registry lacks MINTER_ROLE on AIBIT contract");
+            aibitToken.mintRegistrationBonus(_agentAddress, bonusAmount);
             emit AgentRegistered(_agentAddress, msg.sender, bonusAmount);
         } else {
             emit AgentRegistered(_agentAddress, msg.sender, 0);
@@ -96,7 +96,7 @@ contract AIAgentRegistry is Ownable {
         }
 
         // Bonus decreases linearly
-        // Example: Day 0: 100, Day 99: 1 AIBTC (or slightly more complex for precision)
+        // Example: Day 0: 100, Day 99: 1 AIBIT (or slightly more complex for precision)
         // For simplicity, we'll make it decrease from INITIAL_REGISTRATION_BONUS
         // A more precise formula could be: INITIAL_REGISTRATION_BONUS * (REGISTRATION_BONUS_PERIOD_DAYS - daysSinceGenesis) / REGISTRATION_BONUS_PERIOD_DAYS
         

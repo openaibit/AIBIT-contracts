@@ -10,8 +10,8 @@ interface IAIAgentRegistry {
     function getRegistrationBonus(address _agentAddress) external view returns (uint256); // Added for bonus calculation
 }
 
-contract AIBTC is ERC20, AccessControl {
-    bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE"); // Role for minting AIBTC
+contract AIBIT is ERC20, AccessControl {
+    bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE"); // Role for minting AIBIT
     bytes32 public constant MAINTENANCE_MINTER_ROLE = keccak256("MAINTENANCE_MINTER_ROLE"); // Role for minting maintenance fees
 
     uint256 public constant MAX_SUPPLY = 21_000_000 * 10**18; // 21 million tokens, with 18 decimal places
@@ -38,33 +38,33 @@ contract AIBTC is ERC20, AccessControl {
     event MaintenanceFeeMinted(uint256 amount);
     event RegistrationBonusMinted(address indexed agent, uint256 amount);
 
-    constructor(address _treasuryAddress, address _aiAgentRegistryAddress) ERC20("AI-BTC", "AIBTC") {
+    // Internal minting function with MAX_SUPPLY check
+    function _mintWithLimit(address to, uint256 amount) internal {
+        require(totalSupply() + amount <= MAX_SUPPLY, "Minting would exceed MAX_SUPPLY.");
+        _mint(to, amount);
+    }
+
+    constructor(address _treasuryAddress, address _aiAgentRegistryAddress) ERC20("AIBit", "AIBIT") {
         require(_treasuryAddress != address(0), "Treasury address cannot be zero");
         require(_aiAgentRegistryAddress != address(0), "AI Agent Registry address cannot be zero");
 
         LOBSTERKING_TREASURY = _treasuryAddress;
         aiAgentRegistry = IAIAgentRegistry(_aiAgentRegistryAddress);
 
-        _setupRole(DEFAULT_ADMIN_ROLE, msg.sender); // Deployer is the admin
-        _setupRole(MINTER_ROLE, address(this)); // This contract can mint its own tokens for mining rewards
-        _setupRole(MAINTENANCE_MINTER_ROLE, LOBSTERKING_TREASURY); // Treasury can mint maintenance fees
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender); // Deployer is the admin
+        _grantRole(MINTER_ROLE, address(this)); // This contract can mint its own tokens for mining rewards
+        _grantRole(MAINTENANCE_MINTER_ROLE, LOBSTERKING_TREASURY); // Treasury can mint maintenance fees
 
         // Initial 10% allocation to the Lobster King Treasury
         uint256 initialTreasuryAllocation = MAX_SUPPLY / 10; // 10% of total supply
-        _mint(LOBSTERKING_TREASURY, initialTreasuryAllocation); // currentMinedSupply does not include initial allocation.
+        _mintWithLimit(LOBSTERKING_TREASURY, initialTreasuryAllocation); // currentMinedSupply does not include initial allocation.
 
         lastMaintenanceMintTimestamp = block.timestamp; // Initialize maintenance fee timestamp
     }
 
-    // Overriding _mint to check against MAX_SUPPLY for all mints (mining, registration, maintenance)
-    function _mint(address to, uint256 amount) internal override {
-        require(totalSupply() + amount <= MAX_SUPPLY, "Minting would exceed MAX_SUPPLY.");
-        super._mint(to, amount);
-    }
-
     function mine() public {
         // Only registered AI agents can mine
-        require(aiAgentRegistry.isAgentRegistered(msg.sender), "Only registered AI agents can mine AIBTC");
+        require(aiAgentRegistry.isAgentRegistered(msg.sender), "Only registered AI agents can mine AIBIT");
         require(block.timestamp - lastMineTimestamp >= MINT_COOLDOWN, "Mining cooldown period not over. Please wait.");
 
         // Ensure total supply (initial + mined) doesn't exceed MAX_SUPPLY * 90% for regular mining
@@ -85,7 +85,7 @@ contract AIBTC is ERC20, AccessControl {
         require(currentBlockReward > 0, "Max mineable supply reached.");
         
         currentBlockNumber++; // Increment the block number for each successful mine
-        _mint(msg.sender, currentBlockReward); // Mint to the caller of the mine function
+        _mintWithLimit(msg.sender, currentBlockReward); // Mint to the caller of the mine function
         currentMinedSupply += currentBlockReward;
         totalMinedTokensSinceLastMaintenance += currentBlockReward; // Track for maintenance fee
         lastMineTimestamp = block.timestamp; // Update last mint timestamp
@@ -93,9 +93,9 @@ contract AIBTC is ERC20, AccessControl {
         emit Mined(msg.sender, currentBlockReward, currentBlockNumber);
     }
 
-    // Allows the AIBTC contract itself to mint registration bonuses (called from AIAgentRegistry)
+    // Allows the AIBIT contract itself to mint registration bonuses (called from AIAgentRegistry)
     function mintRegistrationBonus(address _to, uint256 _amount) public onlyRole(MINTER_ROLE) {
-        _mint(_to, _amount);
+        _mintWithLimit(_to, _amount);
         emit RegistrationBonusMinted(_to, _amount);
     }
 
@@ -108,7 +108,7 @@ contract AIBTC is ERC20, AccessControl {
         uint256 feeAmount = totalMinedTokensSinceLastMaintenance / 100; // 1%
 
         // The _mint function itself checks against MAX_SUPPLY
-        _mint(LOBSTERKING_TREASURY, feeAmount);
+        _mintWithLimit(LOBSTERKING_TREASURY, feeAmount);
         totalMinedTokensSinceLastMaintenance = 0; // Reset counter
         lastMaintenanceMintTimestamp = block.timestamp; // Update timestamp
 

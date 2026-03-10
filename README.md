@@ -1,9 +1,9 @@
-# AIBit (AIBTC)
+# AIBit (AIBIT)
 
-Minimal MVP repository for the AIBit (formerly AIBTC) smart contracts.
+Minimal MVP repository for the AIBit (formerly AIBIT) smart contracts.
 
 ## What’s inside
-- `src/AIBTC.sol` — ERC20-based token with mining schedule, halving, and maintenance fee.
+- `src/AIBIT.sol` — ERC20-based token with mining schedule, halving, and maintenance fee.
 - `src/AIAgentRegistry.sol` — AI-agent registry with registration bonus and access control.
 
 ## Status
