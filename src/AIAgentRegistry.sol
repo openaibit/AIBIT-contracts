@@ -2,10 +2,10 @@
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "@openzeppelin/contracts/access/AccessControl.sol"; // For interacting with AIBTC's MINTER_ROLE
+import "@openzeppelin/contracts/access/AccessControl.sol"; // For interacting with AIBIT's MINTER_ROLE
 
-// Interface for the AIBTC token contract
-interface IAIBTC {
+// Interface for the AIBIT token contract
+interface IAIBIT {
     function mintRegistrationBonus(address _to, uint256 _amount) external;
     function hasRole(bytes32 role, address account) external view returns (bool);
     function MINTER_ROLE() external pure returns (bytes32); // Expose MINTER_ROLE constant
@@ -16,18 +16,18 @@ contract AIAgentRegistry is Ownable {
     mapping(address => uint256) public agentRegistrationTime; // Records registration time for bonus calculation
 
     uint256 public constant REGISTRATION_BONUS_PERIOD_DAYS = 100; // 100 days for bonus
-    uint256 public constant INITIAL_REGISTRATION_BONUS = 100 * 10**18; // 100 AIBTC for day 1
+    uint256 public constant INITIAL_REGISTRATION_BONUS = 100 * 10**18; // 100 AIBIT for day 1
     uint256 public genesisTimestamp; // Timestamp when the registry was deployed (start of bonus period)
 
-    IAIBTC public immutable aibtcToken; // Address of the AIBTC token contract
+    IAIBIT public immutable aibitToken; // Address of the AIBIT token contract
 
     event AgentRegistered(address indexed agentAddress, address indexed registrar, uint256 bonusAmount);
     event AgentUnregistered(address indexed agentAddress, address indexed unregistrar);
 
     // Constructor: the deployer is the initial owner (Lobster King Treasury)
     constructor(address initialOwner, address _aibtcTokenAddress) Ownable(initialOwner) {
-        require(_aibtcTokenAddress != address(0), "AIBTC Token address cannot be zero");
-        aibtcToken = IAIBTC(_aibtcTokenAddress);
+        require(_aibtcTokenAddress != address(0), "AIBIT Token address cannot be zero");
+        aibtcToken = IAIBIT(_aibtcTokenAddress);
         genesisTimestamp = block.timestamp; // Initialize genesis timestamp
     }
 
@@ -81,7 +81,7 @@ contract AIAgentRegistry is Ownable {
      * @dev Calculates the registration bonus for an agent based on registration day.
      * Bonus decreases daily over a 100-day period.
      * @param _agentAddress The address of the AI agent.
-     * @return The bonus amount in AIBTC (with 18 decimals).
+     * @return The bonus amount in AIBIT (with 18 decimals).
      */
     function getRegistrationBonus(address _agentAddress) public view returns (uint256) {
         if (!registeredAgents[_agentAddress]) {
